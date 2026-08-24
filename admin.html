@@ -1,1 +1,947 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+<title>Express Property — Website Editor</title>
+
+<style>
+:root {
+    --red: #621010;
+    --clay: #e1d3b9;
+    --orange: #b4502b;
+    --charcoal: #2e2e2e;
+    --green: #2c4b40;
+    --cement: #c8c8c8;
+    --white: #ffffff;
+    --light: #f7f5f1;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    background: var(--light);
+    color: var(--charcoal);
+}
+
+.header {
+    background: var(--red);
+    color: white;
+    padding: 25px;
+}
+
+.header-inner {
+    max-width: 1000px;
+    margin: auto;
+}
+
+.logo {
+    font-size: 13px;
+    letter-spacing: 3px;
+    font-weight: bold;
+}
+
+.header h1 {
+    margin: 10px 0 5px;
+    font-size: 32px;
+}
+
+.header p {
+    margin: 0;
+    opacity: .8;
+}
+
+.container {
+    max-width: 1000px;
+    margin: 30px auto;
+    padding: 0 20px;
+}
+
+.card {
+    background: white;
+    border-radius: 16px;
+    padding: 25px;
+    margin-bottom: 20px;
+    box-shadow: 0 8px 30px rgba(0,0,0,.06);
+}
+
+.card h2 {
+    margin-top: 0;
+    color: var(--red);
+}
+
+.card-description {
+    color: #777;
+    font-size: 14px;
+}
+
+label {
+    display: block;
+    margin-top: 18px;
+    margin-bottom: 7px;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+input,
+textarea {
+    width: 100%;
+    padding: 13px 14px;
+    border: 1px solid var(--cement);
+    border-radius: 8px;
+    font-size: 15px;
+    font-family: inherit;
+}
+
+textarea {
+    min-height: 120px;
+    resize: vertical;
+}
+
+input:focus,
+textarea:focus {
+    outline: 2px solid var(--clay);
+    border-color: var(--orange);
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+}
+
+.stat-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+}
+
+.image-box {
+    border: 2px dashed var(--cement);
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+    margin-top: 10px;
+}
+
+.image-preview {
+    width: 100%;
+    max-height: 260px;
+    object-fit: cover;
+    border-radius: 8px;
+    display: none;
+    margin-bottom: 15px;
+}
+
+.file-input {
+    border: 0;
+    padding: 0;
+}
+
+.button {
+    border: 0;
+    padding: 14px 22px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.button-primary {
+    background: var(--red);
+    color: white;
+}
+
+.button-primary:hover {
+    background: var(--orange);
+}
+
+.button-green {
+    background: var(--green);
+    color: white;
+}
+
+.button-light {
+    background: var(--clay);
+    color: var(--charcoal);
+}
+
+.notice {
+    background: #fff8ed;
+    border-left: 5px solid var(--orange);
+    padding: 15px;
+    border-radius: 6px;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.status {
+    padding: 15px;
+    border-radius: 8px;
+    margin-top: 15px;
+    display: none;
+}
+
+.status.success {
+    display: block;
+    background: #e9f4ed;
+    color: var(--green);
+}
+
+.status.error {
+    display: block;
+    background: #fbeaea;
+    color: var(--red);
+}
+
+.save-area {
+    position: sticky;
+    bottom: 0;
+    background: rgba(247,245,241,.95);
+    padding: 18px 0;
+    border-top: 1px solid var(--cement);
+    backdrop-filter: blur(8px);
+}
+
+.save-inner {
+    max-width: 1000px;
+    margin: auto;
+    padding: 0 20px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+}
+
+@media(max-width:700px) {
+
+    .grid,
+    .stat-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .header h1 {
+        font-size: 25px;
+    }
+
+    .save-inner {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .button {
+        width: 100%;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header class="header">
+    <div class="header-inner">
+        <div class="logo">EXPRESS PROPERTY</div>
+        <h1>Website Editor</h1>
+        <p>Update your website content without editing HTML.</p>
+    </div>
+</header>
+
+<main class="container">
+
+    <!-- LOGIN / GITHUB -->
+    <section class="card">
+        <h2>🔐 Website Connection</h2>
+
+        <p class="card-description">
+            This connects the editor to your Express Property GitHub website.
+        </p>
+
+        <div class="notice">
+            <strong>Important:</strong>
+            Your GitHub token is sensitive. Do not share it with anyone.
+            This editor keeps the token only in this browser session.
+        </div>
+
+        <label>GitHub Personal Access Token</label>
+
+        <input
+            type="password"
+            id="githubToken"
+            placeholder="Paste your GitHub token here"
+        >
+
+        <p class="card-description">
+            We will set up this token together in the next step.
+        </p>
+    </section>
+
+
+    <!-- HERO -->
+    <section class="card">
+
+        <h2>🏠 Hero Section</h2>
+
+        <p class="card-description">
+            This is the first thing visitors see.
+        </p>
+
+        <label>Main Heading</label>
+
+        <input
+            id="heroTitle"
+            value="Find Your Dream Home."
+        >
+
+        <label>Subheading</label>
+
+        <textarea id="heroText">Your trusted property partner in Miri, helping you buy, sell, rent and manage property with confidence.</textarea>
+
+        <label>Button 1</label>
+
+        <input
+            id="heroButton1"
+            value="Find a Property"
+        >
+
+        <label>Button 2</label>
+
+        <input
+            id="heroButton2"
+            value="Talk to Us"
+        >
+
+        <label>Hero Photo</label>
+
+        <div class="image-box">
+
+            <img
+                id="heroPreview"
+                class="image-preview"
+            >
+
+            <input
+                type="file"
+                id="heroImage"
+                class="file-input"
+                accept="image/*"
+            >
+
+        </div>
+
+    </section>
+
+
+    <!-- ABOUT -->
+    <section class="card">
+
+        <h2>🏢 About Express Property</h2>
+
+        <label>Heading</label>
+
+        <input
+            id="aboutTitle"
+            value="Your Property Journey, Made Simple."
+        >
+
+        <label>Description</label>
+
+        <textarea id="aboutText">Established in 2013, Express Property Management & Services has been helping clients find their dream homes and make confident property decisions.</textarea>
+
+        <label>About Photo</label>
+
+        <div class="image-box">
+
+            <img
+                id="aboutPreview"
+                class="image-preview"
+            >
+
+            <input
+                type="file"
+                id="aboutImage"
+                class="file-input"
+                accept="image/*"
+            >
+
+        </div>
+
+    </section>
+
+
+    <!-- STATISTICS -->
+    <section class="card">
+
+        <h2>📊 Company Statistics</h2>
+
+        <p class="card-description">
+            Change these numbers whenever your company statistics are updated.
+        </p>
+
+        <div class="stat-grid">
+
+            <div>
+                <label>Listings</label>
+                <input id="statListings" value="2,500+">
+            </div>
+
+            <div>
+                <label>RENs</label>
+                <input id="statRens" value="101+">
+            </div>
+
+            <div>
+                <label>Units Transacted</label>
+                <input id="statUnits" value="4,644+">
+            </div>
+
+            <div>
+                <label>Value Transacted</label>
+                <input id="statValue" value="RM1.46B+">
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- SERVICES -->
+    <section class="card">
+
+        <h2>🔑 Services</h2>
+
+        <div class="grid">
+
+            <div>
+                <label>Service 1</label>
+                <input id="service1" value="Buying Property">
+            </div>
+
+            <div>
+                <label>Service 2</label>
+                <input id="service2" value="Selling Property">
+            </div>
+
+            <div>
+                <label>Service 3</label>
+                <input id="service3" value="Renting Property">
+            </div>
+
+            <div>
+                <label>Service 4</label>
+                <input id="service4" value="Property Management">
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- VALUES -->
+    <section class="card">
+
+        <h2>🔥 Our Values</h2>
+
+        <label>Value 1</label>
+        <input id="value1" value="Hungry">
+
+        <label>Value 1 Description</label>
+        <textarea id="value1Text">We are committed to excellence and always evolving to seek greater opportunities.</textarea>
+
+        <label>Value 2</label>
+        <input id="value2" value="Hustle">
+
+        <label>Value 2 Description</label>
+        <textarea id="value2Text">We respect and value our people, encourage their development and reward their performance.</textarea>
+
+        <label>Value 3</label>
+        <input id="value3" value="Humble">
+
+        <label>Value 3 Description</label>
+        <textarea id="value3Text">We stay humble in our successes, remain open to new ideas and continuously improve.</textarea>
+
+    </section>
+
+
+    <!-- CONTACT -->
+    <section class="card">
+
+        <h2>📞 Contact Information</h2>
+
+        <label>Phone</label>
+        <input id="phone" value="085-206 206">
+
+        <label>Email</label>
+        <input id="email" value="info@expressproperty.my">
+
+        <label>Address</label>
+        <textarea id="address">1st Floor, Lot 2372-4, Boulevard Commercial Centre, Jalan Pujut Lutong, 98000 Miri, Sarawak.</textarea>
+
+        <label>WhatsApp Link</label>
+        <input
+            id="whatsapp"
+            value="https://wa.me/60123456789"
+        >
+
+        <label>Facebook Link</label>
+        <input
+            id="facebook"
+            value="#"
+        >
+
+        <label>Instagram Link</label>
+        <input
+            id="instagram"
+            value="#"
+        >
+
+        <label>TikTok Link</label>
+        <input
+            id="tiktok"
+            value="#"
+        >
+
+    </section>
+
+
+    <div id="status" class="status"></div>
+
+</main>
+
+
+<div class="save-area">
+
+    <div class="save-inner">
+
+        <button
+            class="button button-light"
+            onclick="loadWebsite()"
+        >
+            ↻ Load Saved Content
+        </button>
+
+        <button
+            class="button button-green"
+            onclick="saveWebsite()"
+        >
+            ✓ SAVE WEBSITE
+        </button>
+
+    </div>
+
+</div>
+
+
+<script>
+
+const OWNER = "expresspropertymiri-rgb";
+const REPO = "express-property";
+const BRANCH = "main";
+
+const CONTENT_FILE = "content.json";
+
+
+function showStatus(message, type) {
+
+    const status = document.getElementById("status");
+
+    status.textContent = message;
+
+    status.className = "status " + type;
+
+}
+
+
+function getToken() {
+
+    return document.getElementById("githubToken").value.trim();
+
+}
+
+
+function getContent() {
+
+    return {
+
+        heroTitle:
+            document.getElementById("heroTitle").value,
+
+        heroText:
+            document.getElementById("heroText").value,
+
+        heroButton1:
+            document.getElementById("heroButton1").value,
+
+        heroButton2:
+            document.getElementById("heroButton2").value,
+
+        aboutTitle:
+            document.getElementById("aboutTitle").value,
+
+        aboutText:
+            document.getElementById("aboutText").value,
+
+        statListings:
+            document.getElementById("statListings").value,
+
+        statRens:
+            document.getElementById("statRens").value,
+
+        statUnits:
+            document.getElementById("statUnits").value,
+
+        statValue:
+            document.getElementById("statValue").value,
+
+        service1:
+            document.getElementById("service1").value,
+
+        service2:
+            document.getElementById("service2").value,
+
+        service3:
+            document.getElementById("service3").value,
+
+        service4:
+            document.getElementById("service4").value,
+
+        value1:
+            document.getElementById("value1").value,
+
+        value1Text:
+            document.getElementById("value1Text").value,
+
+        value2:
+            document.getElementById("value2").value,
+
+        value2Text:
+            document.getElementById("value2Text").value,
+
+        value3:
+            document.getElementById("value3").value,
+
+        value3Text:
+            document.getElementById("value3Text").value,
+
+        phone:
+            document.getElementById("phone").value,
+
+        email:
+            document.getElementById("email").value,
+
+        address:
+            document.getElementById("address").value,
+
+        whatsapp:
+            document.getElementById("whatsapp").value,
+
+        facebook:
+            document.getElementById("facebook").value,
+
+        instagram:
+            document.getElementById("instagram").value,
+
+        tiktok:
+            document.getElementById("tiktok").value
+
+    };
+
+}
+
+
+async function getExistingFile(token, path) {
+
+    const response = await fetch(
+        `https://api.github.com/repos/${OWNER}/${REPO}/contents/${path}?ref=${BRANCH}`,
+        {
+            headers: {
+                "Authorization": `Bearer ${token}`,
+                "Accept": "application/vnd.github+json"
+            }
+        }
+    );
+
+    if (!response.ok) {
+
+        if (response.status === 404) {
+            return null;
+        }
+
+        throw new Error(
+            "Unable to access GitHub file."
+        );
+
+    }
+
+    return await response.json();
+
+}
+
+
+async function saveFile(token, path, content, message) {
+
+    const existing =
+        await getExistingFile(token, path);
+
+    const body = {
+
+        message: message,
+
+        content: btoa(
+            unescape(
+                encodeURIComponent(content)
+            )
+        ),
+
+        branch: BRANCH
+
+    };
+
+    if (existing && existing.sha) {
+
+        body.sha = existing.sha;
+
+    }
+
+    const response = await fetch(
+        `https://api.github.com/repos/${OWNER}/${REPO}/contents/${path}`,
+        {
+
+            method: "PUT",
+
+            headers: {
+
+                "Authorization": `Bearer ${token}`,
+
+                "Accept":
+                    "application/vnd.github+json",
+
+                "Content-Type":
+                    "application/json"
+
+            },
+
+            body: JSON.stringify(body)
+
+        }
+    );
+
+    if (!response.ok) {
+
+        const error =
+            await response.json();
+
+        throw new Error(
+            error.message ||
+            "Unable to save file."
+        );
+
+    }
+
+    return await response.json();
+
+}
+
+
+async function saveWebsite() {
+
+    const token = getToken();
+
+    if (!token) {
+
+        showStatus(
+            "Please enter your GitHub token first.",
+            "error"
+        );
+
+        return;
+
+    }
+
+    try {
+
+        showStatus(
+            "Saving your website...",
+            "success"
+        );
+
+        const content =
+            getContent();
+
+        await saveFile(
+            token,
+            CONTENT_FILE,
+            JSON.stringify(
+                content,
+                null,
+                2
+            ),
+            "Update website content"
+        );
+
+        showStatus(
+            "✓ Website content saved successfully! GitHub Pages will publish the changes.",
+            "success"
+        );
+
+    } catch (error) {
+
+        showStatus(
+            "Error: " + error.message,
+            "error"
+        );
+
+    }
+
+}
+
+
+async function loadWebsite() {
+
+    const token = getToken();
+
+    if (!token) {
+
+        showStatus(
+            "Please enter your GitHub token first.",
+            "error"
+        );
+
+        return;
+
+    }
+
+    try {
+
+        showStatus(
+            "Loading saved content...",
+            "success"
+        );
+
+        const file =
+            await getExistingFile(
+                token,
+                CONTENT_FILE
+            );
+
+        if (!file) {
+
+            showStatus(
+                "No saved content yet. Your default content is ready to edit.",
+                "success"
+            );
+
+            return;
+
+        }
+
+        const binary =
+            atob(
+                file.content.replace(/\n/g, "")
+            );
+
+        const content =
+            JSON.parse(
+                decodeURIComponent(
+                    escape(binary)
+                )
+            );
+
+        Object.keys(content).forEach(key => {
+
+            const element =
+                document.getElementById(key);
+
+            if (element) {
+
+                element.value =
+                    content[key];
+
+            }
+
+        });
+
+        showStatus(
+            "✓ Saved content loaded.",
+            "success"
+        );
+
+    } catch (error) {
+
+        showStatus(
+            "Error: " + error.message,
+            "error"
+        );
+
+    }
+
+}
+
+
+function previewImage(input, previewId) {
+
+    const file =
+        input.files[0];
+
+    if (!file) return;
+
+    const reader =
+        new FileReader();
+
+    reader.onload = function(e) {
+
+        const preview =
+            document.getElementById(
+                previewId
+            );
+
+        preview.src =
+            e.target.result;
+
+        preview.style.display =
+            "block";
+
+    };
+
+    reader.readAsDataURL(file);
+
+}
+
+
+document
+    .getElementById("heroImage")
+    .addEventListener(
+        "change",
+        function() {
+
+            previewImage(
+                this,
+                "heroPreview"
+            );
+
+        }
+    );
+
+
+document
+    .getElementById("aboutImage")
+    .addEventListener(
+        "change",
+        function() {
+
+            previewImage(
+                this,
+                "aboutPreview"
+            );
+
+        }
+    );
+
+</script>
+
+</body>
+</html>
